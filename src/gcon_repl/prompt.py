@@ -23,6 +23,7 @@ from .commands import is_command
 from .highlight import GCON_RESERVED, RESERVED, classify
 from .program import Entry
 from .source import is_complete, tokenize
+from .theme import COLORS
 
 PROMPT = "gcon> "
 CONTINUATION = "....  "
@@ -38,33 +39,19 @@ COMMANDS = {
     ":undo": "take back the last input",
 }
 
-# Colours from the terminal's own palette, so they suit a light or a dark one.
-STYLE = {
-    "gcon.comment": "ansibrightblack italic",
-    "gcon.directive": "ansimagenta",
-    "gcon.string": "ansigreen",
-    "gcon.cset": "ansigreen",
-    "gcon.uset": "ansigreen",
-    "gcon.escape": "ansicyan",
-    "gcon.number": "ansiyellow",
-    "gcon.keyword": "ansimagenta",
-    "gcon.control": "ansiblue bold",
-    "gcon.word-operator": "ansiblue bold",
-    "gcon.declaration": "ansiblue bold",
-    "gcon.other-keyword": "ansiblue bold",
-    "gcon.modifier": "ansiblue bold",
-    "gcon.function-name": "ansiyellow bold",
-    "gcon.type-name": "ansiyellow bold",
-    "gcon.builtin": "ansicyan",
-    "gcon.call": "",
-    "gcon.member": "",
-    "gcon.variable": "",
-    "gcon.assignment": "",
-    "gcon.operator": "",
-    "gcon.separator": "",
-    "prompt": "ansibrightblack",
-    "continuation": "ansibrightblack",
-}
+# The colours of the VS Code theme (theme.py), which is a dark one.
+STYLE = {f"gcon.{kind}": style for kind, style in COLORS.items()}
+STYLE.update({"prompt": "ansibrightblack", "continuation": "ansibrightblack"})
+
+
+def color_depth(color: bool, env=os.environ) -> ColorDepth | None:
+    """Exact colours where the terminal says it has them; None leaves the choice to
+    prompt_toolkit, which uses the nearest of 256."""
+    if not color:
+        return ColorDepth.DEPTH_1_BIT
+    if env.get("COLORTERM") in ("truecolor", "24bit"):
+        return ColorDepth.DEPTH_24_BIT
+    return None
 
 
 def history_path(env=os.environ, home: Path | None = None) -> Path:
@@ -227,7 +214,7 @@ class PromptReader:
             prompt_continuation=_continuation,
             lexer=GconLexer(icon95) if color else None,
             style=Style.from_dict(STYLE) if color else None,
-            color_depth=None if color else ColorDepth.DEPTH_1_BIT,
+            color_depth=color_depth(color),
             completer=GconCompleter(names, icon95),
             complete_while_typing=False,
             history=history if history is not None else open_history(),

@@ -198,3 +198,21 @@ def test_continuation_lines_have_their_own_prompt():
 
     assert _continuation(6, 1, False) == [("class:continuation", CONTINUATION)]
     assert _continuation(6, 1, True) == [("", "      ")]
+
+
+def test_the_prompts_colours_are_the_themes():
+    from gcon_repl.prompt import STYLE
+    from gcon_repl.theme import COLORS
+
+    assert all(STYLE[f"gcon.{kind}"] == style for kind, style in COLORS.items())
+
+
+def test_colour_depth_follows_what_the_terminal_says_it_can_do():
+    from prompt_toolkit.output import ColorDepth
+
+    from gcon_repl.prompt import color_depth
+
+    assert color_depth(False, {"COLORTERM": "truecolor"}) == ColorDepth.DEPTH_1_BIT
+    assert color_depth(True, {"COLORTERM": "truecolor"}) == ColorDepth.DEPTH_24_BIT
+    assert color_depth(True, {"COLORTERM": "24bit"}) == ColorDepth.DEPTH_24_BIT
+    assert color_depth(True, {}) is None  # prompt_toolkit's own choice: 256 colours
