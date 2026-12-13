@@ -272,3 +272,24 @@ def test_missing_gcon_is_reported():
         assert outcome.status == "failed" and not outcome.kept
     finally:
         session.close()
+
+
+def test_kept_input_remembers_how_many_results_it_gave(run):
+    run("L := []")
+    run("put(L, 1 to 3)")
+    run("*L = 99")
+    assert [e.results for e in run.session.entries] == [1, 3, 0]
+
+
+def test_load_takes_a_files_declarations_and_leaves_its_main(run, tmp_path):
+    from gcon_repl.program import parse_entry
+
+    source = "procedure triple(x)\n   return 3 * x\nend\n\nprocedure main()\n   write(triple(2))\nend\n"
+    entry, skipped = run.session.entry_from_file(source, "lib.gcn")
+    assert skipped
+    shown = []
+    outcome = run.session.submit_entry(entry, shown.append)
+    assert outcome.status == "ok" and shown == []
+    shown, _ = run("triple(14)")
+    assert shown == "42\n"
+    assert run.session.entries[0].label == ":load lib.gcn"

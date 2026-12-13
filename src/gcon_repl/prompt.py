@@ -31,8 +31,10 @@ COMMANDS = {
     ":doc": "Gcon's documentation for a name",
     ":help": "the commands",
     ":history": "the inputs kept so far",
+    ":load": "bring in a source file's declarations",
     ":quit": "leave",
     ":reset": "forget everything",
+    ":save": "write the session as a program",
     ":undo": "take back the last input",
 }
 

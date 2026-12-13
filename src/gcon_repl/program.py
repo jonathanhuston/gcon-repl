@@ -19,7 +19,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, replace
 
-from .source import Item, split_input
+from .source import Item, split_input, tokenize
 
 # The wrapper's own variables in main. No leading underscore: in Gcon that
 # marks a name private to its file, and in Icon 9.5 it means nothing.
@@ -43,6 +43,8 @@ class Entry:
     text: str
     decls: tuple[Item, ...] = ()
     expr: Expr | None = None
+    results: int = 0  # how many results the expression gave when it was run
+    label: str | None = None  # what :history shows, where the text would be too long
 
     @property
     def empty(self) -> bool:
@@ -172,7 +174,8 @@ def build_program(
             f" else write(image({VALUE}))"
         )
         lines.append(f"   if {COUNT} = 0 then write({icon_string(FAILS)})")
-    lines.append(f"   write({icon_string(end)})")
+    count = f", {COUNT}" if new is not None and new.expr is not None else ""
+    lines.append(f"   write({icon_string(end)}{count})")
     lines.append("end")
     return Program("\n".join(lines) + "\n", tuple(spans))
 
@@ -197,6 +200,7 @@ class OutputFilter:
         self.error = b""
         self.began = False
         self.finished = False
+        self.results = 0  # the count written after the end marker
         self._in_error = False
 
     def feed(self, data: bytes) -> bytes:
@@ -218,7 +222,13 @@ class OutputFilter:
         end_at = buffer.find(self._end)
         error_at = self._find_error(buffer)
         if end_at >= 0 and (error_at < 0 or end_at < error_at):
-            self.finished = True
+            newline = buffer.find(b"\n", end_at)
+            if newline < 0:
+                self._pending = buffer[end_at:]  # the count is still to come
+            else:
+                digits = buffer[end_at + len(self._end) : newline]
+                self.results = int(digits) if digits.isdigit() else 0
+                self.finished = True
             return self._pass(buffer[:end_at])
         if error_at >= 0:
             self._in_error = True
@@ -261,7 +271,48 @@ class OutputFilter:
     def flush(self) -> bytes:
         """At the end of the output: whatever was held back in case it was a marker."""
         pending, self._pending = self._pending, b""
-        return pending
+        return b"" if pending.startswith(self._end) else pending
+
+
+def _saved_input(text: str, results: int, limit: int) -> list[str]:
+    tokens = tokenize(text)
+    # Indenting a literal that runs over lines could change its value.
+    fixed = any(t.kind in ("string", "cset", "uset") and "\n" in t.text for t in tokens)
+    # An expression's text never ends in a comment (split_input drops it), so on
+    # one line nothing can hide a closing brace.
+    one_line = "\n" not in text and not any(t.kind == "op" and t.text == ";" for t in tokens)
+
+    def indented(by: int) -> list[str]:
+        return text.split("\n") if fixed else [" " * by + line for line in text.split("\n")]
+
+    cap = f" \\ {limit + 1}" if results > limit else ""
+    if results == 0:
+        return indented(3)
+    if one_line:
+        return [f"   every {{ {text} }}{cap}" if cap else f"   every {text}"]
+    return ["   every {"] + indented(6) + ["   }" + cap]
+
+
+def saved_program(entries: list[Entry], *, limit: int = 10) -> str:
+    """The session as a program that runs by itself and does what the session did.
+
+    An input that failed is a plain statement, which is the same thing. One
+    that gave results is driven with every, as the REPL drove it, and keeps
+    the REPL's cap if it reached it.
+    """
+    lines = [
+        "# A gcon-repl session, saved as a program.",
+        "# An input that gave results is driven with every, as the REPL ran it.",
+        "",
+    ]
+    for _, decl in fold_declarations(entries):
+        lines += [decl.text, ""]
+    lines.append("procedure main()")
+    for entry in entries:
+        if entry.expr is not None:
+            lines += _saved_input(entry.expr.text, entry.results, limit)
+    lines.append("end")
+    return "\n".join(lines) + "\n"
 
 
 @dataclass(frozen=True)

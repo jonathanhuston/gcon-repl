@@ -9,7 +9,7 @@ import secrets
 import signal
 import subprocess
 import tempfile
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Callable
 
 from .program import (
@@ -72,7 +72,21 @@ class Session:
 
     def submit(self, text: str, out: Callable[[str], None]) -> Outcome:
         """Run an input, passing what it prints to out as it arrives."""
-        entry = parse_entry(text)
+        return self.submit_entry(parse_entry(text), out)
+
+    def entry_from_file(self, source: str, name: str) -> tuple[Entry, bool]:
+        """A source file as an input: its declarations, without its main.
+
+        Also says whether a main was left out: the REPL has its own.
+        """
+        entry = parse_entry(source)
+        decls = tuple(
+            d for d in entry.decls if not (d.kind == "procedure" and d.names == ("main",))
+        )
+        skipped = len(decls) < len(entry.decls)
+        return replace(entry, decls=decls, label=f":load {name}"), skipped
+
+    def submit_entry(self, entry: Entry, out: Callable[[str], None]) -> Outcome:
         if entry.empty:
             return Outcome("empty")
         if any(d.kind == "procedure" and d.names == ("main",) for d in entry.decls):
@@ -122,7 +136,7 @@ class Session:
         show(filter_.flush(), final=True)
 
         if filter_.finished and not interrupted:
-            self.entries.append(entry)
+            self.entries.append(replace(entry, results=filter_.results))
             return Outcome("ok", True)
 
         if line_open:

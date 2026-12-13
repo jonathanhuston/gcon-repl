@@ -252,3 +252,79 @@ def test_filter_holds_back_an_error_split_after_its_blank_line():
     f, shown = feed_all([b"<<begin>>\nabc\n\n", b"Run-time err", b"or 102\nnumeric expected\n"])
     assert shown == b"abc\n"
     assert f.error == b"Run-time error 102\nnumeric expected\n"
+
+
+# --- the end marker's count ---------------------------------------------------
+
+
+def test_filter_reads_the_number_of_results_after_the_end_marker():
+    f, shown = feed_all([b"<<begin>>\n2\n4\n<<end>>2\n"])
+    assert shown == b"2\n4\n"
+    assert f.finished and f.results == 2
+
+
+def test_filter_waits_for_the_whole_count():
+    f, shown = feed_all([b"<<begin>>\nx\n<<end>>1", b"1\n"])
+    assert shown == b"x\n"
+    assert f.finished and f.results == 11
+
+
+def test_program_writes_the_count_with_the_end_marker():
+    program = build([], "1 to 3")
+    assert f'write("{END}", gconrepl_n)' in program.text
+
+
+# --- saved_program ------------------------------------------------------------
+
+from dataclasses import replace  # noqa: E402
+
+from gcon_repl.program import saved_program  # noqa: E402
+
+
+def kept(text, results=0):
+    return replace(parse_entry(text), results=results)
+
+
+def test_saved_program_has_declarations_then_main():
+    text = saved_program([kept("procedure f()\n   return 1\nend"), kept("f()", 1)])
+    assert text.index("procedure f()") < text.index("procedure main()")
+    assert text.rstrip().endswith("end")
+
+
+def test_saved_input_that_failed_is_a_plain_statement():
+    assert "\n   find(\"x\", s)\n" in saved_program([kept('find("x", s)', 0)])
+
+
+def test_saved_input_that_gave_results_is_driven_with_every():
+    assert "\n   every put(L, 1 to 3)\n" in saved_program([kept("put(L, 1 to 3)", 3)])
+
+
+def test_saved_input_that_reached_the_cap_keeps_the_cap():
+    assert "\n   every { seq() } \\ 11\n" in saved_program([kept("seq()", 11)], limit=10)
+
+
+def test_saved_input_of_several_statements_is_braced():
+    text = saved_program([kept("a := 1; b := 2", 1)])
+    assert "\n   every {\n      a := 1; b := 2\n   }\n" in text
+
+
+def test_saved_input_of_several_lines_is_braced():
+    text = saved_program([kept("a := 1\nb := 2", 1)])
+    assert "\n   every {\n      a := 1\n      b := 2\n   }\n" in text
+
+
+def test_saved_input_loses_a_comment_at_its_end_which_would_hide_the_brace():
+    text = saved_program([kept("seq() # all of them", 11)], limit=10)
+    assert "\n   every { seq() } \\ 11\n" in text
+
+
+def test_saved_literal_that_spans_lines_is_not_reindented():
+    source = 's := "a\\\n  b"'
+    assert "\n" + source + "\n" in saved_program([kept(source, 1)])
+
+
+def test_saved_program_uses_the_definitions_in_force():
+    text = saved_program(
+        [kept("procedure f()\n   return 1\nend"), kept("procedure f()\n   return 2\nend")]
+    )
+    assert "return 2" in text and "return 1" not in text
