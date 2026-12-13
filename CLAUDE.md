@@ -7,11 +7,12 @@ work" before changing anything, and its "Stages" for what is still to do.
 
 ## State of the work
 
-Stages 0 to 2 of the handoff are done: the engine, the colon commands, and the
-`prompt_toolkit` prompt. Stage 3 is not started: colours matched to Jonathan's VS Code theme,
-`:save` and `:load`, a full README, and an install that puts the command on his `PATH`. The
-handoff's "Open questions for Jonathan" are still open; the working answers are the name
-`gcon-repl` and Gcon as the default dialect, with `--icon95` for strict Icon.
+All four stages of the handoff are done and the command is installed on Jonathan's `PATH`
+with `uv tool install --editable .`, so it runs this directory's code as it stands. Of the
+handoff's "Open questions for Jonathan", three are still his to answer: the command's name
+(working answer `gcon-repl`), whether to publish (and under which licence), and whether to
+tell Gcon's author. Gcon is the default dialect, with `--icon95` for strict Icon. The colours
+follow "Dark 2026", the theme VS Code's saved state named as his on 13 December 2026.
 
 ## Commands
 
@@ -19,6 +20,7 @@ handoff's "Open questions for Jonathan" are still open; the working answers are 
 uv run gcon-repl                      # the REPL (add --plain, --icon95, --no-color, --gcon PATH)
 uv run pytest                         # all tests; those needing gcon skip where it is absent
 uv run python scripts/gen_builtins.py # rewrite src/gcon_repl/builtins.py after a Gcon upgrade
+uv run python scripts/gen_theme.py    # rewrite src/gcon_repl/theme.py from a VS Code theme file
 ```
 
 ## How it works
@@ -37,7 +39,7 @@ error, calls `stop` or is interrupted is dropped (its declarations are kept if i
 - `engine.py`: `Session`: runs gcon, decides what is kept, words errors in the user's terms.
 - `commands.py`: the colon commands. `cli.py`: options, the plain reader, the main loop.
 - `highlight.py`: which colour each token gets. `prompt.py`: the `prompt_toolkit` prompt.
-- `builtins.py`: generated; do not edit.
+- `builtins.py` and `theme.py`: generated; do not edit.
 
 ## Things that are not obvious
 
@@ -56,8 +58,13 @@ error, calls `stop` or is interrupted is dropped (its declarations are kept if i
 - Colouring follows the scopes of Gcon's VS Code grammar
   (`editors/vscode/syntaxes/gcon.tmLanguage.json` under the root `gcon env` reports);
   `highlight.SCOPES` maps each kind to its scope. `with` is coloured as a reserved word although
-  the grammar leaves it plain. The colours themselves (`prompt.STYLE`) are terminal palette
-  colours for now.
+  the grammar leaves it plain. The colours themselves are generated into `theme.py` from a
+  VS Code theme file, resolving each scope as VS Code does (most specific rule, then the later).
+- `:save` writes an input that gave results as `every input`, and one that failed as a plain
+  statement, using the count of results the run reported after its end marker
+  (`Entry.results`). That is what makes the saved program do what the session did.
+- `:load` submits the file as one input with its `main` removed, so errors are reported by
+  the file's own line numbers.
 - Tests type into the prompt through `prompt_toolkit`'s pipe input. Completion arrives a moment
   after Tab, so those tests send Enter from a timer.
 - You cannot see the terminal. To check the real command, run it in a pseudo-terminal
