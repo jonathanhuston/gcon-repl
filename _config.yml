@@ -1,0 +1,12 @@
+theme: jekyll-theme-hacker
+
+# The site is the README, the licence and the notice. Everything else is in the
+# repository only. A new top-level file or folder is published unless it is added here.
+exclude:
+  - CLAUDE.md
+  - docs
+  - src
+  - tests
+  - scripts
+  - pyproject.toml
+  - uv.lock

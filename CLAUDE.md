@@ -12,7 +12,9 @@ with `uv tool install --editable .`, so it runs this directory's code as it stan
 handoff's "Open questions for Jonathan", one is still his to answer: whether to tell Gcon's
 author. It is published at github.com/jonathanhuston/gcon-repl under the MIT licence, which is
 Gcon's; `NOTICE` says which files are generated from other people's work and must be kept up
-to date if that changes. Gcon is the default dialect, with `--icon95` for strict Icon. The colours
+to date if that changes. The README is also published with GitHub Pages at
+<https://jonathanhuston.github.io/gcon-repl/>, built by Jekyll from `main` with the theme in
+`_config.yml`; a new top-level file or folder is published too unless that file excludes it. Gcon is the default dialect, with `--icon95` for strict Icon. The colours
 follow "Dark 2026", the theme VS Code's saved state named as his on 13 December 2026.
 
 ## Commands
