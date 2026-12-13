@@ -155,3 +155,25 @@ def test_options_can_be_set():
         True,
         True,
     )
+
+
+# --- colour ---------------------------------------------------------------------
+
+
+def test_colour_is_on_by_default():
+    from gcon_repl.cli import wants_color
+
+    assert wants_color(build_parser().parse_args([]), {})
+
+
+def test_no_color_flag_turns_colour_off():
+    from gcon_repl.cli import wants_color
+
+    assert not wants_color(build_parser().parse_args(["--no-color"]), {})
+
+
+def test_no_color_in_the_environment_turns_colour_off():
+    from gcon_repl.cli import wants_color
+
+    assert not wants_color(build_parser().parse_args([]), {"NO_COLOR": "1"})
+    assert wants_color(build_parser().parse_args([]), {"NO_COLOR": ""})

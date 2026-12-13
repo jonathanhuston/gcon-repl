@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import subprocess
 import sys
 from typing import Callable
@@ -80,6 +81,11 @@ def gcon_version(gcon: str) -> str | None:
     return done.stdout.strip() if done.returncode == 0 else None
 
 
+def wants_color(options: argparse.Namespace, env=os.environ) -> bool:
+    """Colour unless --no-color was given or NO_COLOR is set (https://no-color.org)."""
+    return not options.no_color and not env.get("NO_COLOR")
+
+
 def _write(text: str) -> None:
     sys.stdout.write(text)
     sys.stdout.flush()
@@ -88,8 +94,8 @@ def _write(text: str) -> None:
 def _input(prompt: str) -> str:
     try:
         return input(prompt)
-    except KeyboardInterrupt:
-        print()
+    except (KeyboardInterrupt, EOFError):
+        print()  # leave the prompt's line
         raise
 
 
@@ -105,12 +111,19 @@ def main(argv: list[str] | None = None) -> int:
         if interactive:
             dialect = "Icon 9.5" if options.icon95 else "Gcon"
             print(f"gcon-repl {__version__} on {version}, reading {dialect}. :help for help.")
-            reader = PlainReader(_input)
+            if options.plain:
+                reader = PlainReader(_input)
+            else:
+                from .prompt import PromptReader, names_in
+
+                reader = PromptReader(
+                    lambda: names_in(session.entries),
+                    icon95=options.icon95,
+                    color=wants_color(options),
+                )
         else:
             reader = PlainReader(lambda prompt: input())
         loop(session, reader, _write)
-        if interactive:
-            print()
     finally:
         session.close()
     return 0
