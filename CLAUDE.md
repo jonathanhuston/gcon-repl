@@ -9,8 +9,8 @@ work" before changing anything, and its "Stages" for what is still to do.
 
 All four stages of the handoff are done and the command is installed on Jonathan's `PATH`
 with `uv tool install --editable .`, so it runs this directory's code as it stands. Of the
-handoff's "Open questions for Jonathan", one is still his to answer: whether to tell Gcon's
-author. It is published at github.com/jonathanhuston/gcon-repl under the MIT licence, which is
+handoff's "Open questions for Jonathan", none is left: Jonathan told Gcon's author about it
+himself on 13 December 2026. It is published at github.com/jonathanhuston/gcon-repl under the MIT licence, which is
 Gcon's; `NOTICE` says which files are generated from other people's work and must be kept up
 to date if that changes. The README is also published with GitHub Pages at
 <https://jonathanhuston.github.io/gcon-repl/>, built by Jekyll from `main` with the theme in
