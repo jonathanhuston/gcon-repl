@@ -3,11 +3,17 @@ name = "gcon-repl"
 version = "0.1.0"
 description = "An interactive prompt for Gcon, the Icon 9.5 implementation"
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{ name = "Jonathan Huston" }]
+keywords = ["icon", "gcon", "repl"]
 requires-python = ">=3.10"
 dependencies = [
     "prompt_toolkit>=3.0,<3.1",
-    "Pygments>=2.15",
 ]
+
+[project.urls]
+Repository = "https://github.com/jonathanhuston/gcon-repl"
 
 [project.scripts]
 gcon-repl = "gcon_repl.cli:main"

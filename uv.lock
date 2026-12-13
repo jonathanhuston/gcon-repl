@@ -29,7 +29,6 @@ version = "0.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "prompt-toolkit" },
-    { name = "pygments" },
 ]
 
 [package.dev-dependencies]
@@ -38,10 +37,7 @@ dev = [
 ]
 
 [package.metadata]
-requires-dist = [
-    { name = "prompt-toolkit", specifier = ">=3.0,<3.1" },
-    { name = "pygments", specifier = ">=2.15" },
-]
+requires-dist = [{ name = "prompt-toolkit", specifier = ">=3.0,<3.1" }]
 
 [package.metadata.requires-dev]
 dev = [{ name = "pytest", specifier = ">=8" }]

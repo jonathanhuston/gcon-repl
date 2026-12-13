@@ -26,14 +26,22 @@ input, history and completion.
 
 ## Install
 
-It needs `gcon` on the `PATH`, and [uv](https://docs.astral.sh/uv/). From this directory:
+It needs `gcon` on the `PATH`, Python 3.10 or later, and [uv](https://docs.astral.sh/uv/).
+It was written and tested on macOS with Gcon v0.14.2.
+
+```bash
+uv tool install git+https://github.com/jonathanhuston/gcon-repl
+```
+
+That puts a `gcon-repl` command on the `PATH`. To work on it, or to refresh its list of
+built-ins after upgrading Gcon, clone the repository and install from the clone, which runs
+the code there as it stands:
 
 ```bash
 uv tool install --editable .
 ```
 
-That puts a `gcon-repl` command on the `PATH`, running the code in this directory as it
-stands. To try it without installing, `uv run gcon-repl`.
+To try a clone without installing, `uv run gcon-repl`.
 
 ## Using it
 
@@ -93,7 +101,7 @@ has consequences, which are not going to be fixed:
 
 The colours are those of the VS Code theme "Dark 2026" for the scopes that Gcon's VS Code
 grammar gives each token, so they suit a dark terminal. For another theme, give its file to
-the script and reinstall nothing:
+the script in a clone:
 
 ```bash
 uv run python scripts/gen_theme.py path/to/theme.json
@@ -102,7 +110,7 @@ uv run python scripts/gen_theme.py path/to/theme.json
 ## After upgrading Gcon
 
 The names of the built-in functions and keywords come from the installed Gcon's catalogue.
-Refresh them with:
+Refresh them, in a clone, with:
 
 ```bash
 uv run python scripts/gen_builtins.py
@@ -118,3 +126,10 @@ uv run pytest
 ```
 
 Tests that run `gcon` are skipped where it is not installed.
+
+## Licence
+
+Copyright © 2026 Jonathan Huston.
+
+Distributed under the [MIT licence](LICENSE), as Gcon is. [NOTICE](NOTICE) says which files
+are generated from Gcon's catalogue and from a Visual Studio Code theme.

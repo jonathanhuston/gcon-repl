@@ -9,9 +9,10 @@ work" before changing anything, and its "Stages" for what is still to do.
 
 All four stages of the handoff are done and the command is installed on Jonathan's `PATH`
 with `uv tool install --editable .`, so it runs this directory's code as it stands. Of the
-handoff's "Open questions for Jonathan", three are still his to answer: the command's name
-(working answer `gcon-repl`), whether to publish (and under which licence), and whether to
-tell Gcon's author. Gcon is the default dialect, with `--icon95` for strict Icon. The colours
+handoff's "Open questions for Jonathan", one is still his to answer: whether to tell Gcon's
+author. It is published at github.com/jonathanhuston/gcon-repl under the MIT licence, which is
+Gcon's; `NOTICE` says which files are generated from other people's work and must be kept up
+to date if that changes. Gcon is the default dialect, with `--icon95` for strict Icon. The colours
 follow "Dark 2026", the theme VS Code's saved state named as his on 13 December 2026.
 
 ## Commands
@@ -76,9 +77,10 @@ error, calls `stop` or is interrupted is dropped (its declarations are kept if i
 
 - Depend only on `gcon run`, `gcon version` and `gcon env` (`:doc` passes to `gcon doc -text`
   and may fail softly). Do not modify, rebuild or reinstall Gcon; write nothing into its tree.
-- Two dependencies: `prompt_toolkit` and Pygments. No language-server client, no tree-sitter.
+- One dependency: `prompt_toolkit`. (The handoff allowed Pygments too; nothing uses it.) No
+  language-server client, no tree-sitter.
 - Tests pass before every commit. Commit messages end with a `Co-Authored-By:` trailer.
-- Git on `main`, local only. A GitHub repository, pushing and publishing are Jonathan's call
+- Git on `main`. The GitHub repository is public: pushing and publishing are Jonathan's call
   each time.
 - No credentials or home-directory paths in committed files.
 - If Gcon gains a REPL of its own, say so and stop.
